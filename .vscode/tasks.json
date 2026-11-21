@@ -3,6 +3,29 @@
     "tasks": [
         {
             "type": "shell",
+            "label": "Build Lab 5 OpenGL (g++)",
+            "command": "g++",
+            "args": [
+                "-std=c++11",
+                "-O2",
+                "-I${workspaceFolder}/src/Lab5",
+                "${workspaceFolder}/src/Lab5/main.cpp",
+                "${workspaceFolder}/src/Lab5/Window.cpp",
+                "${workspaceFolder}/src/Lab5/CurvesSurfaces.cpp",
+                "-o",
+                "${workspaceFolder}/bin/Lab5_OpenGL.exe",
+                "-lopengl32",
+                "-lglu32",
+                "-lgdi32",
+                "-luser32"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"],
+            "group": "build",
+            "detail": "Bien dich Lab 5 (Mat cong 3D, Duong va Mat cong Bezier)"
+        },
+        {
+            "type": "shell",
             "label": "Build Lab 2 OpenGL (g++)",
             "command": "g++",
             "args": [

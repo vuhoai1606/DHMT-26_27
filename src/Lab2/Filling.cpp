@@ -37,9 +37,7 @@ void Polygon2D::getBoundingBox(double& minX, double& minY, double& maxX, double&
     }
 }
 
-// -----------------------------------------------------------------------------
 // Canvas implementation
-// -----------------------------------------------------------------------------
 Canvas::Canvas(int w, int h) : width(w), height(h) {
     pixels.resize(width * height * 3, 0);
 }
@@ -110,9 +108,7 @@ void Canvas::renderGL() const {
     glDrawPixels(width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
 }
 
-// -----------------------------------------------------------------------------
-// 1. Thuật toán tô màu theo đường biên - Đệ quy (Recursive Boundary Fill)
-// -----------------------------------------------------------------------------
+// Thuật toán tô màu theo đường biên - Đệ quy (Recursive Boundary Fill)
 void boundaryFillRecursive(Canvas& canvas, int x, int y, ColorRGB fillColor, ColorRGB boundaryColor, int& callCount, int maxDepth) {
     if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height)
         return;
@@ -131,9 +127,7 @@ void boundaryFillRecursive(Canvas& canvas, int x, int y, ColorRGB fillColor, Col
     }
 }
 
-// -----------------------------------------------------------------------------
-// 2. Thuật toán tô màu theo đường biên - Khử đệ quy bằng Stack (Stack Boundary Fill)
-// -----------------------------------------------------------------------------
+// Thuật toán tô màu theo đường biên - Khử đệ quy bằng Stack (Stack Boundary Fill)
 void boundaryFillStack(Canvas& canvas, int startX, int startY, ColorRGB fillColor, ColorRGB boundaryColor) {
     if (startX < 0 || startX >= canvas.width || startY < 0 || startY >= canvas.height)
         return;
@@ -173,9 +167,7 @@ void boundaryFillStack(Canvas& canvas, int startX, int startY, ColorRGB fillColo
     }
 }
 
-// -----------------------------------------------------------------------------
-// 3. Thuật toán tô màu đa giác theo dòng quét (Scanline Polygon Fill)
-// -----------------------------------------------------------------------------
+// Thuật toán tô màu đa giác theo dòng quét (Scanline Polygon Fill)
 struct ScanlineEdge {
     int yMin;
     int yMax;
@@ -256,9 +248,7 @@ void scanlinePolygonFill(Canvas& canvas, const Polygon2D& poly, ColorRGB fillCol
     }
 }
 
-// -----------------------------------------------------------------------------
 // Đọc đa giác từ file
-// -----------------------------------------------------------------------------
 bool loadPolygonFromFile(const std::string& filename, Polygon2D& poly) {
     std::ifstream file(filename);
     if (!file.is_open()) return false;
@@ -278,9 +268,7 @@ bool loadPolygonFromFile(const std::string& filename, Polygon2D& poly) {
     return true;
 }
 
-// -----------------------------------------------------------------------------
-// Sinh các đa giác mẫu trực quan
-// -----------------------------------------------------------------------------
+// Sinh các đa giác mẫu
 Polygon2D createStarPolygon(double cx, double cy, double rOuter, double rInner) {
     Polygon2D star;
     double step = M_PI / 5.0; // 10 đỉnh (5 cánh ngoài, 5 góc trong)
@@ -323,9 +311,7 @@ Polygon2D createConcavePolygon(double cx, double cy, double size) {
     return poly;
 }
 
-// -----------------------------------------------------------------------------
 // Chụp ảnh màn hình BMP
-// -----------------------------------------------------------------------------
 bool saveScreenshotBMP(const std::string& filename, int width, int height) {
     int rowPadded = (width * 3 + 3) & (~3);
     int dataSize = rowPadded * height;
@@ -395,4 +381,4 @@ bool saveScreenshotBMP(const std::string& filename, int width, int height) {
     return true;
 }
 
-} // namespace Lab2
+} 

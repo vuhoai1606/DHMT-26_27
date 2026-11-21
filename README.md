@@ -1,4 +1,4 @@
-# Đồ Họa Máy Tính (DHMT) - Trọn Bộ Lab 0, Lab 1, Lab 2 & Lab 3 (OpenGL C++)
+# Đồ Họa Máy Tính (DHMT) - Trọn Bộ Lab 0, Lab 1, Lab 2, Lab 3, Lab 4 & Lab 5 (OpenGL C++)
 
 Hệ thống mã nguồn thực hành môn **Đồ Họa Máy Tính** hoàn chỉnh, độc lập và tối ưu. Dự án được xây dựng bằng C++ và thư viện chuẩn OpenGL của hệ điều hành Windows (`-lopengl32 -lglu32 -lgdi32 -luser32`), biên dịch trực tiếp bằng **MinGW GCC / G++** mà không phụ thuộc bất kỳ file `.dll` ngoại lai nào.
 
@@ -128,10 +128,67 @@ Chương trình tự động vẽ đường thẳng trục đối xứng $y = ax
 
 ---
 
+## 🎯 Chi Tiết LAB 04: Quan Sát Vật Thể 3D (Hệ Quan Sát & Phép Chiếu)
+
+Mã nguồn được thiết kế bám sát chặt chẽ lý thuyết và công thức toán học từ slide giáo trình **Computer Graphics 3D (VKU - Slide CG.4)**:
+
+### 1. Biểu Diễn Vật Thể 3D
+- **4.1. Mô hình khung kết nối (WireFrame Model - Slide 20, 23)**:
+  - Danh sách đỉnh (vertices): Lưu tọa độ $(x, y, z)$.
+  - Danh sách cạnh (edges): Lưu cặp đỉnh $(beginP, endP)$ xác định đoạn thẳng.
+  - Cung cấp sẵn mô hình ngôi nhà 10 đỉnh 17 cạnh chuẩn theo Slide 21, khối chữ L 12 đỉnh theo Slide 22.
+- **4.2. Mô hình mặt đa giác (Polygon Mesh Model - Slide 24, 26)**:
+  - Danh sách đỉnh và danh sách các mặt (`FaceType` gồm `nFace` và `indexFace`).
+  - Cung cấp sẵn mô hình lăng trụ tam giác 6 đỉnh 5 mặt chuẩn theo Slide 25, khối lập phương đơn vị 8 đỉnh 6 mặt (Slide 17), khối chóp tứ giác (Slide 17).
+  - Thuật toán sắp xếp chiều sâu mặt **Painter's Algorithm** (sắp xếp $z_0$ giảm dần) và chiếu sáng Lambertian diffuse shading giúp hình khối nổi bật sắc nét.
+
+### 2. Ma Trận Biến Đổi Hệ Quan Sát (Viewing Transformation - Slide 38 - 45)
+- Mắt quan sát đặt tại $O'(M, N, P)$ với:
+  $$M = R\cos\theta\cos\Phi, \quad N = R\sin\theta\cos\Phi, \quad P = R\sin\Phi$$
+- Biến đổi điểm $P(x, y, z)$ sang hệ quan sát $P'(x_0, y_0, z_0)$ qua tích ma trận:
+  $$T = A \cdot B \cdot C \cdot D$$
+  - $A$: Tịnh tiến gốc $O$ về $O'$ (Slide 39)
+  - $B$: Quay quanh trục $Z_1$ một góc $-\theta'$ với $\theta' = 90^\circ - \theta$ (Slide 41)
+  - $C$: Quay quanh trục $X_2$ một góc $90^\circ + \Phi$ (Slide 43)
+  - $D$: Đổi hướng trục $X_3$ để tạo hệ gián tiếp bàn tay trái (Slide 44)
+  - Ma trận tổng hợp chuẩn xác (Slide 45):
+    $$T = \begin{pmatrix} -\sin\theta & -\cos\theta\sin\Phi & -\cos\theta\cos\Phi & 0 \\ \cos\theta & -\sin\theta\sin\Phi & -\sin\theta\cos\Phi & 0 \\ 0 & \cos\Phi & -\sin\Phi & 0 \\ 0 & 0 & R & 1 \end{pmatrix}$$
+  - Tọa độ sau biến đổi:
+    $$\begin{cases} x_0 = -x\sin\theta + y\cos\theta \\ y_0 = -x\cos\theta\sin\Phi - y\sin\theta\sin\Phi + z\cos\Phi \\ z_0 = -x\cos\theta\cos\Phi - y\sin\theta\cos\Phi - z\sin\Phi + R \end{cases}$$
+
+### 3. Phép Chiếu Lên Màn Hình (Projection - Slide 46, 48)
+- **Phép chiếu phối cảnh (Perspective Projection)**:
+  $$x' = x_0 \cdot \frac{D}{z_0}, \quad y' = y_0 \cdot \frac{D}{z_0}$$
+- **Phép chiếu song song (Parallel Projection)**:
+  $$x' = x_0, \quad y' = y_0$$
+
+### 4. Bảng Phím Tắt Điều Khiển Lab 4
+| Phím / Thao Tác | Ý Nghĩa / Chức Năng |
+| :--- | :--- |
+| **`1`** | Chuyển sang mô hình **Khung kết nối 4.1 (WireFrame)** |
+| **`2`** | Chuyển sang mô hình **Mặt đa giác 4.2 (Polygon Mesh Solid)** |
+| **`3`** | Chế độ kết hợp (**Hybrid**: Mặt đa giác tô màu + Viền khung dây) |
+| **`P`** | Chuyển đổi qua lại giữa **Chiếu phối cảnh** và **Chiếu song song** |
+| **Mũi tên Trái / Phải** (hoặc **`A` / `D`**) | Tăng / giảm góc $\theta$ (xoay trong mặt phẳng $XY$) |
+| **Mũi tên Lên / Xuống** (hoặc **`W` / `S`**) | Tăng / giảm góc $\Phi$ (xoay lên / xuống) |
+| **Chuột trái + Kéo** | Xoay góc quan sát $(\theta, \Phi)$ 3D mượt mà tự do |
+| **`R` / `F`** | Thay đổi khoảng cách quan sát $R$ (điểm nhìn xa / gần) |
+| **`+` / `-`** (hoặc **Con lăn chuột**) | Thay đổi khoảng cách màn chiếu $D$ (phóng to / thu nhỏ ảnh) |
+| **`Space`** | Bật / Tắt tự động quay liên tục (**Auto-spin**) |
+| **`Tab`** / Phím **`4` .. `9`** | Đổi nhanh giữa 7 vật thể 3D (Ngôi nhà, Lăng trụ, Lập phương, Kim tự tháp, Chữ L, Trụ tròn, Cầu) |
+| **`C`** | Căn giữa vật thể tại gốc toạ độ $O(0,0,0)$ / Trả về tọa độ gốc slide |
+| **`X`** / **`G`** / **`N`** | Bật / Tắt hệ trục toạ độ $O-XYZ$, lưới mặt sàn 3D, nhãn số đỉnh |
+| **`M`** | In chi tiết ma trận $A, B, C, D, T$ ra màn hình Console |
+| **`O`** | Nhập đường dẫn mở file vật thể 3D (`.txt`) từ máy tính |
+| **`Home`** | Đặt lại camera về góc nhìn mặc định |
+| **`F9`** | Chụp ảnh màn hình lưu file BMP (`screenshot_lab4_###.bmp`) |
+
+---
+
 ## 🚀 Hướng Dẫn Biên Dịch & Chạy
 
 ### Cách 1: Sử dụng file kịch bản Batch
-- Nhấp đúp vào file [`build.bat`](file:///d:/Lap%20Trinh/Nam%203%20Ki%201/DHMT/Code/build.bat) và chọn `[2]` để biên dịch Lab 2, `[3]` để biên dịch Lab 3, hoặc `[A]` để biên dịch toàn bộ.
+- Nhấp đúp vào file [`build.bat`](file:///d:/Lap%20Trinh/Nam%203%20Ki%201/DHMT/Code/build.bat) và chọn `[4]` để biên dịch Lab 4, hoặc `[A]` để biên dịch toàn bộ.
 - Nhấp đúp vào file [`run.bat`](file:///d:/Lap%20Trinh/Nam%203%20Ki%201/DHMT/Code/run.bat) để chọn và chạy bài Lab mong muốn.
 
 ### Cách 2: Sử dụng dòng lệnh Terminal
@@ -147,6 +204,18 @@ g++ -std=c++11 -O2 -Isrc/Lab3 src/Lab3/main.cpp src/Lab3/Window.cpp src/Lab3/Tra
 
 # Chạy Lab 3:
 .\bin\Lab3_OpenGL.exe
+
+# Biên dịch Lab 4:
+g++ -std=c++11 -O2 -Isrc/Lab4 src/Lab4/main.cpp src/Lab4/Window.cpp src/Lab4/Model3D.cpp src/Lab4/ViewingTransform.cpp src/Lab4/Renderer.cpp -o bin/Lab4_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+
+# Chạy Lab 4:
+.\bin\Lab4_OpenGL.exe
+
+# Biên dịch Lab 5:
+g++ -std=c++11 -O2 -Isrc/Lab5 src/Lab5/main.cpp src/Lab5/Window.cpp src/Lab5/CurvesSurfaces.cpp -o bin/Lab5_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+
+# Chạy Lab 5:
+.\bin\Lab5_OpenGL.exe
 ```
 
 ### Cách 3: Chạy bộ kiểm thử tự động

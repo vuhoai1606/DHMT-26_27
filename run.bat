@@ -10,9 +10,11 @@ echo   [0] Lab 0: Vat the 2D ^& 3D (Tranh 2D, Xe hoi 3D, May bay 3D)
 echo   [1] Lab 1: Thuat toan Bresenham ^& Midpoint (Doan thang, Tron, Ellipse...)
 echo   [2] Lab 2: Xen hinh (Cohen-Sutherland, Midpoint) ^& To mau (Boundary, Scanline)
 echo   [3] Lab 3: Bien doi 2D (Tinh tien, Ti le, Quay, Doi xung y=ax+b)
+echo   [4] Lab 4: Quan sat vat the 3D (Khung ket noi, Mat da giac, Phep chieu, Goc theta, phi)
+echo   [5] Lab 5: Ve duong ^& mat cong (Cylinder, Cone, Sphere, Bezier...)
 echo   [E] Thoat
 echo ========================================================
-set /p choice="Nhap lua chon cua ban (0, 1, 2 hoac 3): "
+set /p choice="Nhap lua chon cua ban (0, 1, 2, 3, 4 hoac 5): "
 
 if not exist bin mkdir bin
 
@@ -40,6 +42,18 @@ if "%choice%"=="0" (
         g++ -std=c++11 -O2 -Isrc/Lab3 src/Lab3/main.cpp src/Lab3/Window.cpp src/Lab3/Transform2D.cpp -o bin/Lab3_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
     )
     start "" "bin\Lab3_OpenGL.exe"
+) else if "%choice%"=="4" (
+    if not exist "bin\Lab4_OpenGL.exe" (
+        echo Chua co file bin\Lab4_OpenGL.exe. Dang tu dong bien dich Lab 4...
+        g++ -std=c++11 -O2 -Isrc/Lab4 src/Lab4/main.cpp src/Lab4/Window.cpp src/Lab4/Model3D.cpp src/Lab4/ViewingTransform.cpp src/Lab4/Renderer.cpp -o bin/Lab4_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    )
+    start "" "bin\Lab4_OpenGL.exe"
+) else if "%choice%"=="5" (
+    if not exist "bin\Lab5_OpenGL.exe" (
+        echo Chua co file bin\Lab5_OpenGL.exe. Dang tu dong bien dich Lab 5...
+        g++ -std=c++11 -O2 -Isrc/Lab5 src/Lab5/main.cpp src/Lab5/Window.cpp src/Lab5/CurvesSurfaces.cpp -o bin/Lab5_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    )
+    start "" "bin\Lab5_OpenGL.exe"
 ) else (
     exit /b
 )

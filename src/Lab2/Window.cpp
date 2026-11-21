@@ -243,4 +243,4 @@ void Window::cleanup() {
     }
 }
 
-} // namespace Lab2
+} 

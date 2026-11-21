@@ -121,9 +121,7 @@ void Matrix3x3::print(const std::string& title) const {
     std::cout << "======================================\n";
 }
 
-// -----------------------------------------------------------------------------
 // Polygon2D implementation
-// -----------------------------------------------------------------------------
 Point2D Polygon2D::getCentroid() const {
     if (vertices.empty()) return Point2D(0, 0);
     double sumX = 0, sumY = 0;
@@ -185,9 +183,7 @@ void Polygon2D::fitToWindow(double winW, double winH, double margin) {
     applyTransform(composite);
 }
 
-// -----------------------------------------------------------------------------
 // Đọc file đa giác
-// -----------------------------------------------------------------------------
 bool loadPolygonFromFile(const std::string& filename, Polygon2D& poly) {
     std::ifstream file(filename);
     if (!file.is_open()) return false;
@@ -207,9 +203,7 @@ bool loadPolygonFromFile(const std::string& filename, Polygon2D& poly) {
     return true;
 }
 
-// -----------------------------------------------------------------------------
-// Tạo các hình mẫu trực quan
-// -----------------------------------------------------------------------------
+// Tạo các hình mẫu
 Polygon2D createStarPolygon(double cx, double cy, double rOuter, double rInner) {
     Polygon2D star;
     double step = M_PI / 5.0;
@@ -252,9 +246,7 @@ Polygon2D createHousePolygon(double cx, double cy, double size) {
     return house;
 }
 
-// -----------------------------------------------------------------------------
 // Xuất ảnh BMP
-// -----------------------------------------------------------------------------
 bool saveScreenshotBMP(const std::string& filename, int width, int height) {
     int rowPadded = (width * 3 + 3) & (~3);
     int dataSize = rowPadded * height;
@@ -323,4 +315,4 @@ bool saveScreenshotBMP(const std::string& filename, int width, int height) {
     return true;
 }
 
-} // namespace Lab3
+} 

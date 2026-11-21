@@ -5,6 +5,8 @@
 #include "Lab2/Clipping.h"
 #include "Lab2/Filling.h"
 #include "Lab3/Transform2D.h"
+#include "Lab4/Model3D.h"
+#include "Lab4/ViewingTransform.h"
 
 using namespace std;
 
@@ -161,11 +163,116 @@ void testTransformations() {
     cout << " [PASS] Reflection across line y = x + 10: fixed point on line stays (0, 10)\n";
 }
 
+void testLab4ViewingPipeline() {
+    cout << "\n========================================\n";
+    cout << "TEST 4: 3D VIEWING PIPELINE (LAB 04 - SLIDE CG.4)\n";
+    cout << "========================================\n";
+
+    // 1. Kiểm tra ma trận tổng hợp T = A * B * C * D so với công thức Slide 45
+    Lab4::ViewingTransform vt;
+    vt.setAngles(60.0f, 30.0f);
+    vt.setDistanceR(10.0f);
+    vt.setDistanceD(5.0f);
+
+    Lab4::Matrix4x4 A = vt.getMatrixA();
+    Lab4::Matrix4x4 B = vt.getMatrixB();
+    Lab4::Matrix4x4 C = vt.getMatrixC();
+    Lab4::Matrix4x4 D = vt.getMatrixD();
+
+    Lab4::Matrix4x4 prodT = A * B * C * D;
+    Lab4::Matrix4x4 slideT = vt.getMatrixT();
+
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            float diff = std::abs(prodT.m[i][j] - slideT.m[i][j]);
+            assert(diff < 1e-4f);
+        }
+    }
+    cout << " [PASS] Matrix product T = A * B * C * D matches Slide 45 formula exactly!\n";
+
+    // 2. Kiểm tra biến đổi toạ độ P(x,y,z) -> P0(x0,y0,z0)
+    Lab4::Point3D testP(1.5f, 2.5f, 3.5f);
+    Lab4::Point3D pViaFormula = vt.transformWorldToView(testP);
+    Lab4::Point3D pViaMatrix = slideT.transformPoint(testP);
+
+    assert(std::abs(pViaFormula.x - pViaMatrix.x) < 1e-4f);
+    assert(std::abs(pViaFormula.y - pViaMatrix.y) < 1e-4f);
+    assert(std::abs(pViaFormula.z - pViaMatrix.z) < 1e-4f);
+    cout << " [PASS] Coordinates transformation matches between Matrix T and Slide 45 equations!\n";
+
+    // 3. Kiểm tra trường hợp đặc biệt: theta = 0, phi = 0, R = 8
+    Lab4::ViewingTransform vt0;
+    vt0.setAngles(0.0f, 0.0f);
+    vt0.setDistanceR(8.0f);
+    vt0.setDistanceD(4.0f);
+
+    Lab4::Point3D origin(0.0f, 0.0f, 0.0f);
+    Lab4::Point3D vO = vt0.transformWorldToView(origin);
+    // x0 = -0*0 + 0 = 0
+    // y0 = -0*1*0 - 0 + 0 = 0
+    // z0 = -0 - 0 - 0 + 8 = 8
+    assert(std::abs(vO.x - 0.0f) < 1e-4f);
+    assert(std::abs(vO.y - 0.0f) < 1e-4f);
+    assert(std::abs(vO.z - 8.0f) < 1e-4f);
+    cout << " [PASS] Observer at +X axis: Origin (0,0,0) -> (0, 0, R=8) in viewing system\n";
+
+    // 4. Kiểm tra phép chiếu phối cảnh vs song song (Slide 46, 48)
+    vt0.setProjectionType(Lab4::ProjectionType::PERSPECTIVE);
+    float pxPersp, pyPersp;
+    Lab4::Point3D pViewTest(2.0f, 4.0f, 8.0f); // z0 = 8, D = 4 -> D/z0 = 0.5
+    bool okPersp = vt0.project(pViewTest, pxPersp, pyPersp);
+    assert(okPersp);
+    assert(std::abs(pxPersp - 1.0f) < 1e-4f); // 2 * 0.5 = 1
+    assert(std::abs(pyPersp - 2.0f) < 1e-4f); // 4 * 0.5 = 2
+    cout << " [PASS] Perspective projection: (x0=2, y0=4, z0=8, D=4) -> (x'=1, y'=2)\n";
+
+    vt0.setProjectionType(Lab4::ProjectionType::PARALLEL);
+    float pxPara, pyPara;
+    bool okPara = vt0.project(pViewTest, pxPara, pyPara);
+    assert(okPara);
+    assert(std::abs(pxPara - 2.0f) < 1e-4f);
+    assert(std::abs(pyPara - 4.0f) < 1e-4f);
+    cout << " [PASS] Parallel projection: (x0=2, y0=4) -> (x'=2, y'=4)\n";
+
+    // 5. Kiểm tra khởi tạo các mô hình mẫu từ Slide CG.4
+    Lab4::Model3D house = Lab4::createHouseSlide21();
+    assert(house.wireframe.numVertex == 10);
+    assert(house.wireframe.numEdge == 17);
+    assert(house.faceModel.numFace == 7);
+    cout << " [PASS] Model House (Slide 21): 10 vertices, 17 edges, 7 faces\n";
+
+    Lab4::Model3D prism = Lab4::createPrismSlide25();
+    assert(prism.wireframe.numVertex == 6);
+    assert(prism.wireframe.numEdge == 9);
+    assert(prism.faceModel.numFace == 5);
+    cout << " [PASS] Model Prism (Slide 25): 6 vertices, 9 edges, 5 faces\n";
+
+    Lab4::Model3D cube = Lab4::createCubeSlide17();
+    assert(cube.wireframe.numVertex == 8);
+    assert(cube.wireframe.numEdge == 12);
+    assert(cube.faceModel.numFace == 6);
+    cout << " [PASS] Model Cube (Slide 17): 8 vertices, 12 edges, 6 faces\n";
+
+    // 6. Kiểm tra lưu và đọc file mô hình
+    std::string testFile = "test_house_io.txt";
+    bool saved = Lab4::saveModelToFile(testFile, house);
+    assert(saved);
+    Lab4::Model3D loadedHouse;
+    bool loaded = Lab4::loadModelFromFile(testFile, loadedHouse);
+    assert(loaded);
+    assert(loadedHouse.wireframe.numVertex == 10);
+    assert(loadedHouse.wireframe.numEdge == 17);
+    assert(loadedHouse.faceModel.numFace == 7);
+    cout << " [PASS] File I/O for 3D Models verified successfully!\n";
+    remove(testFile.c_str());
+}
+
 int main() {
-    cout << "RUNNING TEST SUITE FOR LAB 02 & LAB 03...\n\n";
+    cout << "RUNNING TEST SUITE FOR LAB 02, LAB 03 & LAB 04...\n\n";
     testLineClipping();
     testPolygonFilling();
     testTransformations();
+    testLab4ViewingPipeline();
     cout << "\n>>> ALL UNIT TESTS PASSED SUCCESSFULLY! 100% VERIFIED! <<<\n";
     return 0;
 }

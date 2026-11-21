@@ -219,9 +219,7 @@ int main() {
             drawGrid(window.getWidth(), window.getHeight(), 30);
         }
 
-        // =====================================================================
         // RENDER CHẾ ĐỘ 1: XÉN ĐOẠN THẲNG (CLIPPING)
-        // =====================================================================
         if (currentMode == AppMode::CLIPPING) {
             // 1. Vẽ khung cửa sổ xén (Màu vàng rực rỡ)
             glColor3f(1.0f, 0.95f, 0.20f);
@@ -316,9 +314,7 @@ int main() {
                 glEnd();
             }
         }
-        // =====================================================================
         // RENDER CHẾ ĐỘ 2: TÔ MÀU ĐA GIÁC (FILLING)
-        // =====================================================================
         else {
             if (isFilled) {
                 // Hiển thị kết quả raster từ CPU canvas

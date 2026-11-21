@@ -20,9 +20,7 @@ int computeOutCode(const Point2D& p, const ClipRect& r) {
     return code;
 }
 
-// -----------------------------------------------------------------------------
 // 1. Thuật toán Cohen-Sutherland
-// -----------------------------------------------------------------------------
 bool cohenSutherlandClip(Line2D inLine, const ClipRect& r, Line2D& outLine) {
     double x0 = inLine.a.x;
     double y0 = inLine.a.y;
@@ -88,9 +86,7 @@ bool cohenSutherlandClip(Line2D inLine, const ClipRect& r, Line2D& outLine) {
     return false;
 }
 
-// -----------------------------------------------------------------------------
 // 2. Thuật toán xén chia nhị phân (Midpoint Subdivision / Binary Clipping)
-// -----------------------------------------------------------------------------
 // Hàm tìm điểm biên giữa điểm P (bên trong) và điểm Q (bên ngoài)
 static Point2D binaryFindIntersection(Point2D P, Point2D Q, const ClipRect& r, double eps = 0.5) {
     // P có Code == 0 (trong), Q có Code != 0 (ngoài)
@@ -142,7 +138,6 @@ bool midpointSubdivisionClip(Line2D inLine, const ClipRect& r, Line2D& outLine) 
     }
 
     // TH 4: Cả 2 điểm đều ở ngoài, nhưng có thể đoạn thẳng cắt xuyên qua cửa sổ
-    // Sử dụng thuật toán nhị phân tìm xem có điểm M nào trên đoạn thẳng nằm trong cửa sổ không
     Point2D P = A;
     Point2D Q = B;
     Point2D M((P.x + Q.x) * 0.5, (P.y + Q.y) * 0.5);
@@ -174,4 +169,4 @@ bool midpointSubdivisionClip(Line2D inLine, const ClipRect& r, Line2D& outLine) 
     return false;
 }
 
-} // namespace Lab2
+} 
