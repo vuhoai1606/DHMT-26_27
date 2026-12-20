@@ -12,9 +12,11 @@ echo   [2] Lab 2: Xen hinh (Cohen-Sutherland, Midpoint) ^& To mau (Boundary, Sca
 echo   [3] Lab 3: Bien doi 2D (Tinh tien, Ti le, Quay, Doi xung y=ax+b)
 echo   [4] Lab 4: Quan sat vat the 3D (Khung ket noi, Mat da giac, Phep chieu, Goc theta, phi)
 echo   [5] Lab 5: Ve duong ^& mat cong (Cylinder, Cone, Sphere, Bezier...)
+echo   [6] Lab 6: Khu duong, mat khuat (Back-face, Deep-buffer, Deep-sorting)
+echo   [7] Lab 7: To bong (Lambert, Gouraud, Phong)
 echo   [E] Thoat
 echo ========================================================
-set /p choice="Nhap lua chon cua ban (0, 1, 2, 3, 4 hoac 5): "
+set /p choice="Nhap lua chon cua ban (0 - 7): "
 
 if not exist bin mkdir bin
 
@@ -54,6 +56,18 @@ if "%choice%"=="0" (
         g++ -std=c++11 -O2 -Isrc/Lab5 src/Lab5/main.cpp src/Lab5/Window.cpp src/Lab5/CurvesSurfaces.cpp -o bin/Lab5_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
     )
     start "" "bin\Lab5_OpenGL.exe"
+) else if "%choice%"=="6" (
+    if not exist "bin\Lab6_OpenGL.exe" (
+        echo Chua co file bin\Lab6_OpenGL.exe. Dang tu dong bien dich Lab 6...
+        g++ -std=c++11 -O2 -Isrc/Lab6 src/Lab6/main.cpp src/Lab6/Window.cpp src/Lab6/HiddenSurface.cpp -o bin/Lab6_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    )
+    start "" "bin\Lab6_OpenGL.exe"
+) else if "%choice%"=="7" (
+    if not exist "bin\Lab7_OpenGL.exe" (
+        echo Chua co file bin\Lab7_OpenGL.exe. Dang tu dong bien dich Lab 7...
+        g++ -std=c++11 -O2 -Isrc/Lab7 src/Lab7/main.cpp src/Lab7/Window.cpp src/Lab7/Shading.cpp -o bin/Lab7_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    )
+    start "" "bin\Lab7_OpenGL.exe"
 ) else (
     exit /b
 )

@@ -12,10 +12,12 @@ echo   [2] Bien dich Lab 2: Xen doan thang ^& To mau da giac
 echo   [3] Bien dich Lab 3: Cac phep bien doi 2D (Ma tran 3x3)
 echo   [4] Bien dich Lab 4: Quan sat vat the 3D (He quan sat ^& Phep chieu)
 echo   [5] Bien dich Lab 5: Ve duong, mat cong (Cylinder, Cone, Sphere, Bezier...)
-echo   [A] Bien dich tat ca (Lab 0, Lab 1, Lab 2, Lab 3, Lab 4, Lab 5)
+echo   [6] Bien dich Lab 6: Khu duong, mat khuat (Back-face, Deep-buffer, Deep-sorting)
+echo   [7] Bien dich Lab 7: To bong (Lambert, Gouraud, Phong)
+echo   [A] Bien dich tat ca (Lab 0 - Lab 7)
 echo   [E] Thoat
 echo ========================================================
-set /p choice="Nhap lua chon cua ban (0, 1, 2, 3, 4, 5 hoac A): "
+set /p choice="Nhap lua chon cua ban (0-7 hoac A): "
 
 if not exist bin mkdir bin
 
@@ -97,6 +99,32 @@ if "%choice%"=="0" (
         echo [THAT BAI] Co loi trong qua trinh bien dich!
         pause
     )
+) else if "%choice%"=="6" (
+    echo.
+    echo --- Dang bien dich Lab 6... ---
+    g++ -std=c++11 -O2 -Isrc/Lab6 src/Lab6/main.cpp src/Lab6/Window.cpp src/Lab6/HiddenSurface.cpp -o bin/Lab6_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    if %ERRORLEVEL% equ 0 (
+        echo [THANH CONG] File thuc thi: bin\Lab6_OpenGL.exe
+        echo Nhan phim bat ky de chay Lab 6...
+        pause
+        start "" "bin\Lab6_OpenGL.exe"
+    ) else (
+        echo [THAT BAI] Co loi trong qua trinh bien dich!
+        pause
+    )
+) else if "%choice%"=="7" (
+    echo.
+    echo --- Dang bien dich Lab 7... ---
+    g++ -std=c++11 -O2 -Isrc/Lab7 src/Lab7/main.cpp src/Lab7/Window.cpp src/Lab7/Shading.cpp -o bin/Lab7_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    if %ERRORLEVEL% equ 0 (
+        echo [THANH CONG] File thuc thi: bin\Lab7_OpenGL.exe
+        echo Nhan phim bat ky de chay Lab 7...
+        pause
+        start "" "bin\Lab7_OpenGL.exe"
+    ) else (
+        echo [THAT BAI] Co loi trong qua trinh bien dich!
+        pause
+    )
 ) else if /i "%choice%"=="A" (
     echo.
     echo --- Dang bien dich Lab 0... ---
@@ -127,6 +155,16 @@ if "%choice%"=="0" (
     echo --- Dang bien dich Lab 5... ---
     g++ -std=c++11 -O2 -Isrc/Lab5 src/Lab5/main.cpp src/Lab5/Window.cpp src/Lab5/CurvesSurfaces.cpp -o bin/Lab5_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
     if %ERRORLEVEL% equ 0 ( echo [THANH CONG] Lab 5: bin\Lab5_OpenGL.exe ) else ( echo [THAT BAI] Lab 5 loi! )
+
+    echo.
+    echo --- Dang bien dich Lab 6... ---
+    g++ -std=c++11 -O2 -Isrc/Lab6 src/Lab6/main.cpp src/Lab6/Window.cpp src/Lab6/HiddenSurface.cpp -o bin/Lab6_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    if %ERRORLEVEL% equ 0 ( echo [THANH CONG] Lab 6: bin\Lab6_OpenGL.exe ) else ( echo [THAT BAI] Lab 6 loi! )
+
+    echo.
+    echo --- Dang bien dich Lab 7... ---
+    g++ -std=c++11 -O2 -Isrc/Lab7 src/Lab7/main.cpp src/Lab7/Window.cpp src/Lab7/Shading.cpp -o bin/Lab7_OpenGL.exe -lopengl32 -lglu32 -lgdi32 -luser32
+    if %ERRORLEVEL% equ 0 ( echo [THANH CONG] Lab 7: bin\Lab7_OpenGL.exe ) else ( echo [THAT BAI] Lab 7 loi! )
 
     echo.
     echo Hoan tat bien dich tat ca cac bai Lab!
